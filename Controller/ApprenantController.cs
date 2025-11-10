@@ -24,7 +24,7 @@ namespace Examen.Controller
         [HttpPost]
         public async Task<ActionResult<Apprenant>> PostApprenant(Apprenant apprenant)
         {
-            context1.Aprenants.AddAsync(apprenant);
+            await context1.Aprenants.AddAsync(apprenant);
             await context1.SaveChangesAsync();
             return Ok(apprenant);
 
@@ -34,12 +34,18 @@ namespace Examen.Controller
         [HttpPut("{id}")]
         public async Task<IActionResult> PutApprenant(int id,Apprenant apprenant)
         {
-            var response = context1.Aprenants.Find(id);
+            var response = await context1.Aprenants.FindAsync(id);
             if (response == null) { 
             return BadRequest(response);
             }
+      
+            response.Nom = apprenant.Nom;
+            response.Prénom = apprenant.Prénom;
+            response.Email = apprenant.Email;
+            response.DateInscri = apprenant.DateInscri;
 
-             context1.Entry(apprenant).State = EntityState.Modified;
+
+            // context1.Entry(apprenant).State = EntityState.Modified;
             await context1.SaveChangesAsync();
             return Ok();
 

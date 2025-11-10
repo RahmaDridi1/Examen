@@ -1,6 +1,7 @@
 using Examen.Components;
 using Examen.Data;
 using Microsoft.EntityFrameworkCore;
+using Examen.Service;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddControllers();
 builder.Services.AddDbContext<Connexion>(options =>
 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<DataService>();
 
 var app = builder.Build();
 

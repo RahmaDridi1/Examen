@@ -1,0 +1,66 @@
+﻿@page "/apprenant"
+@using Examen.Model
+@using Examen.Service
+@inject HttpClient http
+@inject DataService data
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+@using Examen.Components.Layout
+@using System.Text.Json
+
+<h3>ApprenantApp</h3>
+<div>
+    <input type="text" @bind-value="apprenant.Nom"/>
+    <input type="text" @bind-value="apprenant.Prénom" />
+    <input type="text" @bind-value="apprenant.Email" />
+    <input type="datetime" @bind-value="apprenant.DateInscri" />
+    <button @onclick="AjouterApprenant">Envoyer</button>
+</div>
+<div class="container text-center">
+ <div class="row">
+@foreach (var e in data.Apprenants)
+{
+        <div class="col">
+            <div class="card" style="width: 18rem;">
+                <div class="card-body">
+                    <h5 class="card-title">@e.Prénom</h5>
+                    <p class="card-text">@e.Nom</p>
+                    <a href="#" class="btn btn-primary">@e.Email</a>
+                </div>
+                    <button @onclick="()=>SupprimerApprenant(e.Id)">Supprimer</button>
+            </div>
+        </div>
+}
+      
+    </div>
+</div>
+
+@code {
+    public Apprenant apprenant { get; set; } = new Apprenant();
+
+    protected  override  async Task OnInitializedAsync()
+    {
+        await chargerApprenant();
+    }
+    async Task chargerApprenant()
+    {
+        data.Apprenants = await http.GetFromJsonAsync<List<Apprenant>>("https://localhost:7282/api/apprenant");
+    }
+    async Task AjouterApprenant()
+    {
+        var response = await http.PostAsJsonAsync<Apprenant>("https://localhost:7282/api/apprenant", apprenant); 
+        if(response.IsSuccessStatusCode)
+        {
+            apprenant = new Apprenant();
+            await chargerApprenant();
+        }
+    }
+    async Task SupprimerApprenant(int id)
+    {
+        await http.DeleteAsync($"https://localhost:7282/api/apprenant/{id}");
+            await chargerApprenant();
+       
+    }
+
+
+}
